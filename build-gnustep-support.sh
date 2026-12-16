@@ -763,6 +763,11 @@ build_flite() {
 #     (the LGPL ones; libx264 is GPL and libfdk-aac nonfree, so neither is
 #     built), and the mov and mp4 muxers; the microphone comes in through the
 #     OSS device above;
+#   - for video thumbnails (File Viewer and the desktop, nextbsd/nextbsd#962,
+#     which run `ffmpeg -i <movie> -frames:v 1 -vf scale=...,thumbnail=30
+#     preview.jpg`): the native MJPEG encoder and the image2 muxer, so one
+#     frame comes out as a JPEG that GNUstep decodes with libjpeg (PNG would
+#     need zlib, which stays out), and the thumbnail filter;
 #   - the filters the ffmpeg command needs (resampling, format conversion,
 #     scaling from BGRA to the encoder's yuv420p, pad to round a selection up
 #     to the even width and height yuv420p needs, and those it selects
@@ -778,10 +783,10 @@ FFMPEG_DECODERS="aac ac3 eac3 alac flac mp1float mp2float mp3float opus vorbis
 FFMPEG_DEMUXERS="mov matroska ogg wav aiff caf au flac mp3 aac ac3 eac3 avi mpegps mpegts rawvideo"
 FFMPEG_PARSERS="aac ac3 flac mpegaudio opus vorbis h264 hevc vp8 vp9 mpeg4video mpegvideo mjpeg h263"
 FFMPEG_PROTOCOLS="file pipe"
-FFMPEG_ENCODERS="pcm_f32le mpeg4 aac"
-FFMPEG_MUXERS="pcm_f32le mov mp4"
+FFMPEG_ENCODERS="pcm_f32le mpeg4 aac mjpeg"
+FFMPEG_MUXERS="pcm_f32le mov mp4 image2"
 FFMPEG_INDEVS="oss"
-FFMPEG_FILTERS="aresample aformat anull format null scale pad"
+FFMPEG_FILTERS="aresample aformat anull format null scale pad thumbnail"
 
 build_ffmpeg() {
     comp "ffmpeg [configure cross]"
@@ -826,6 +831,10 @@ build_ffmpeg() {
             grep -qx "#define CONFIG_$c 0" config.h || fail "FFmpeg: CONFIG_$c is not 0"
         done
         grep -qx '#define CONFIG_OSS_INDEV 1' config_components.h || fail "FFmpeg: the OSS input device is not enabled"
+        # Video thumbnails (nextbsd/nextbsd#962).
+        for c in MJPEG_ENCODER IMAGE2_MUXER THUMBNAIL_FILTER; do
+            grep -qx "#define CONFIG_$c 1" config_components.h || fail "FFmpeg: CONFIG_$c is not 1"
+        done
         # Screen recording's pieces (nextbsd/nextbsd#715), each as configure
         # resolved it, and no GPL or nonfree encoder in their place.
         for c in MPEG4_ENCODER AAC_ENCODER MOV_MUXER MP4_MUXER RAWVIDEO_DEMUXER RAWVIDEO_DECODER \
