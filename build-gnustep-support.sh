@@ -175,19 +175,31 @@ pc_check() {
 # fetch <name>: download (cached in .build/dl), verify and unpack the pinned
 # tarball, apply the patch series. Sets SRC_DIR and VERSION.
 fetch() {
-    local name="$1" url sha file got
+    local name="$1" url sha file got u
     VERSION=$(lock_field "$name" version)
     url=$(lock_field "$name" url)
     sha=$(lock_field "$name" sha256)
-    file="$DL/$(basename "$url")"
+    # The url field can list other addresses for the same file, separated
+    # by "|": each is tried in turn until one gives a file with the
+    # recorded SHA-256 (a mirror can be down, or answer an automated client
+    # with something else).
+    file="$DL/$(basename "${url%%|*}")"
     mkdir -p "$DL"
-    if [ ! -f "$file" ]; then
-        note "fetch $url"
-        curl -fsSL --retry 3 -o "$file.part" "$url"
-        mv "$file.part" "$file"
+    if [ -f "$file" ]; then
+        got=$(sha256sum "$file" | cut -d' ' -f1)
+    else
+        got=
+        for u in ${url//|/ }; do
+            note "fetch $u"
+            if curl -fsSL --retry 3 -o "$file.part" "$u"; then
+                got=$(sha256sum "$file.part" | cut -d' ' -f1)
+                [ "$got" = "$sha" ] && { mv "$file.part" "$file"; break; }
+                note "$u: SHA-256 is $got, not the recorded one"
+            fi
+            rm -f "$file.part"
+        done
     fi
-    got=$(sha256sum "$file" | cut -d' ' -f1)
-    [ "$got" = "$sha" ] || { rm -f "$file"; fail "$name: SHA-256 mismatch for $(basename "$file") (got $got, sources.lock has $sha)"; }
+    [ "$got" = "$sha" ] || { rm -f "$file"; fail "$name: SHA-256 mismatch for $(basename "$file") (got ${got:-nothing}, sources.lock has $sha)"; }
     note "$name $VERSION, sha256 ok"
     SRC_DIR="$BUILD/src/$name-$VERSION"
     rm -rf "$SRC_DIR"
