@@ -100,6 +100,13 @@ unset PKG_CONFIG_PATH
 
 READELF="$CROSS_BINDIR/llvm-readelf"
 
+# libtiff, nettle and GnuTLS test for symbol version support with a version
+# script that names a symbol which does not exist. lld 17 and later reject that
+# unless told otherwise, and the libraries are then built without versions. A
+# program built against the same library with versions (FreeBSD's packages) does
+# not start with one that has none (nextbsd/nextbsd#1108).
+UNDEFINED_VERSION=-Wl,--undefined-version
+
 # ---- helpers -----------------------------------------------------------------
 comp() { echo; echo "==> [$T/$TA] $*"; }
 note() { echo "    - $*"; }
@@ -545,7 +552,9 @@ build_libtiff() {
         -Dtiff-tools=OFF -Dtiff-tests=OFF -Dtiff-contrib=OFF -Dtiff-docs=OFF \
         -Dtiff-cxx=OFF -Dtiff-opengl=OFF -Dsphinx=OFF \
         -Djpeg=ON -Dold-jpeg=ON -Dzlib=ON -Dpixarlog=ON -Dlzma=ON \
-        -Djbig=OFF -Dlerc=OFF -Dlibdeflate=OFF -Dzstd=OFF -Dwebp=OFF
+        -Djbig=OFF -Dlerc=OFF -Dlibdeflate=OFF -Dzstd=OFF -Dwebp=OFF \
+        -DCMAKE_EXE_LINKER_FLAGS="-fuse-ld=lld $UNDEFINED_VERSION" \
+        -DCMAKE_SHARED_LINKER_FLAGS="-fuse-ld=lld $UNDEFINED_VERSION"
     stage libtiff
     soname_check libtiff.so libtiff.so.6
     needed_check "$DESTDIR$PREFIX/lib/libtiff.so.6" libjpeg.so.8
@@ -561,7 +570,8 @@ build_nettle() {
     comp "nettle [autotools cross]"
     fresh_dirs nettle
     fetch nettle
-    autotools_build --enable-public-key --enable-fat --disable-openssl --disable-documentation
+    autotools_build --enable-public-key --enable-fat --disable-openssl --disable-documentation \
+        LDFLAGS="$UNDEFINED_VERSION"
     stage nettle
     soname_check libnettle.so libnettle.so.8
     soname_check libhogweed.so libhogweed.so.6
@@ -587,7 +597,8 @@ build_gnutls() {
         --disable-cxx --disable-openssl-compatibility \
         --disable-doc --disable-manpages --disable-tools --disable-tests \
         --disable-nls --disable-rpath --disable-valgrind-tests \
-        --with-default-trust-store-dir=/etc/ssl/certs
+        --with-default-trust-store-dir=/etc/ssl/certs \
+        LDFLAGS="$UNDEFINED_VERSION"
     stage gnutls
     local lib="$DESTDIR$PREFIX/lib/libgnutls.so.30"
     soname_check libgnutls.so libgnutls.so.30

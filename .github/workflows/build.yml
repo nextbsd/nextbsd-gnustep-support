@@ -94,6 +94,28 @@ jobs:
           DESTDIR: /stage
         run: ./build-gnustep-support.sh
 
+      # Programs built against FreeBSD's packages of these libraries need
+      # their symbol versions (for example GNUTLS_3_4), and rtld finds /usr/lib
+      # first, so a build without them breaks those programs. Their configure
+      # checks for version-script support turn versioning off silently when
+      # they fail (nextbsd/nextbsd#1108).
+      - name: Check symbol versions
+        run: |
+          status=0
+          check() {
+            if "$CROSS_BINDIR/llvm-readelf" --version-info "/stage/usr/lib/$1" | grep -q "Name: $2\$"; then
+              echo "ok: $1 defines $2"
+            else
+              echo "FAIL: $1 does not define symbol version $2" >&2
+              status=1
+            fi
+          }
+          check libgnutls.so.30 GNUTLS_3_4
+          check libtiff.so.6 LIBTIFF_4.0
+          check libnettle.so.8 NETTLE_8
+          check libhogweed.so.6 HOGWEED_6
+          exit $status
+
       # Raw tar of /stage rooted at /: the whole install under /usr, headers,
       # .pc files and .so links included. Splitting runtime from development
       # files is nextbsd-pkg's job.
