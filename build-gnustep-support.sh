@@ -391,7 +391,7 @@ host_nasm() {
 
 # =============================================================================
 # Components, in build order (plan step 9): giflib, jpeg, png, gmp,
-# libsndfile, libao, sqlite; then libtiff (jpeg) and nettle (gmp); then GnuTLS;
+# libsndfile, libao, sqlite, lcms2; then libtiff (jpeg) and nettle (gmp); then GnuTLS;
 # then cairo (png, and nextbsd-xlibs); then flite and FFmpeg; then
 # squashfs-tools-ng's libsquashfs (base's zlib, liblzma and libzstd only);
 # then poppler (jpeg, png, tiff, and displayserver-support's freetype and
@@ -540,6 +540,27 @@ build_sqlite() {
     stage sqlite
     soname_check libsqlite3.so libsqlite3.so.0
     pc_check sqlite3 "$VERSION"
+}
+
+# lcms2 — meson. Little CMS, the ICC colour management library (Gershwin's
+# Color pane and ColorAssistant, nextbsd/nextbsd#1049): library, headers and
+# lcms2.pc only. No utilities, tests or JPEG/TIFF support (those are only for
+# the utilities), and not the GPL-3.0 fast-float or threaded plugins.
+build_lcms2() {
+    comp "lcms2 [meson cross]"
+    fresh_dirs lcms2
+    fetch lcms2
+    meson_build \
+        -Dtests=disabled -Djpeg=disabled -Dtiff=disabled \
+        -Dutils=false -Dfastfloat=false -Dthreaded=false
+    stage lcms2
+    soname_check liblcms2.so liblcms2.so.2
+    needed_resolve_check "$DESTDIR$PREFIX/lib/liblcms2.so.2"
+    test -f "$DESTDIR$PREFIX/include/lcms2.h" || fail "lcms2.h not staged"
+    if [ -d "$DESTDIR$PREFIX/lib/lcms2" ] || find "$DESTDIR$PREFIX/bin" -name '*icc' 2>/dev/null | grep .; then
+        fail "lcms2 plugins or utilities were staged"
+    fi
+    pc_check lcms2 "$VERSION"
 }
 
 # libtiff — CMake. JPEG (this repo), zlib and LZMA (base); jbig, lerc,
@@ -1183,7 +1204,7 @@ build_sane_backends() {
 # Add a component: pin it in sources.lock, write build_<name>() above (hyphens
 # in the name become underscores in the function), put its patches, if any, in
 # patches/<name>/ with a series file, and append <name> here in build order.
-COMPONENTS="giflib libjpeg-turbo libpng gmp libsndfile libao sqlite libtiff nettle gnutls cairo flite ffmpeg squashfs-tools-ng poppler sane-backends"
+COMPONENTS="giflib libjpeg-turbo libpng gmp libsndfile libao sqlite lcms2 libtiff nettle gnutls cairo flite ffmpeg squashfs-tools-ng poppler sane-backends"
 
 if [ $# -gt 0 ]; then
     for c in "$@"; do

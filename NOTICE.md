@@ -21,6 +21,7 @@ and `README.md`.
 | libsndfile | github.com/libsndfile/libsndfile | 1.2.2 | LGPL-2.1-or-later (`COPYING`) |
 | libao | xiph.org | 1.2.0 | **GPL-2.0-or-later** (`COPYING`, `src/*.c` headers) |
 | sqlite | sqlite.org (amalgamation, `sqlite-autoconf-3540100`) | 3.54.1 | Public domain (`sqlite3.h`, `sqlite3.c` headers) |
+| lcms2 (Little CMS) | github.com/mm2/Little-CMS | 2.20 | MIT (`LICENSE`); the GPL-3.0 fast-float and threaded plugins aren't built |
 | libtiff | gitlab.com/libtiff/libtiff (download.osgeo.org) | 4.7.2 | libtiff License, BSD-like (`LICENSE.md`) |
 | nettle (with hogweed) | gnu.org/software/nettle | 3.10.2 | LGPL-3.0-or-later or GPL-2.0-or-later, dual (`COPYING.LESSERv3`, `COPYINGv2`, `README`) |
 | GnuTLS | gnutls.org | 3.8.13 | LGPL-2.1-or-later for `libgnutls` (`COPYING.LESSERv2`, `README.md`); the tools, tests and `libgnutls-openssl`, which are GPL-3.0-or-later, aren't built |
