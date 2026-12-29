@@ -16,6 +16,9 @@ gmp           6.3.0   a3c2b80201b89e68616f4ad30bc66aee4927c3ce50e33929ca819d5c43
 libsndfile    1.2.2   3799ca9924d3125038880367bf1468e53a1b7e3686a934f098b7e1d286cdb80e  https://github.com/libsndfile/libsndfile/releases/download/1.2.2/libsndfile-1.2.2.tar.xz
 libao         1.2.0   03ad231ad1f9d64b52474392d63c31197b0bc7bd416e58b1c10a329a5ed89caf  https://downloads.xiph.org/releases/ao/libao-1.2.0.tar.gz
 sqlite        3.54.1  926ef8d3eab93fbf6e06011901273eec076b25594a4e1cdadd50c987f4f6d64e  https://sqlite.org/2026/sqlite-autoconf-3540100.tar.gz
+# lcms2: Little CMS 2.20 (2026-10-31), upstream's latest release; GitHub
+# release asset (upstream publishes no checksum file).
+lcms2         2.20    18ff5504fa9cc8a2b1f3591180d90ead16c8a2ea78e530523b46eab70e1ca6b9  https://github.com/mm2/Little-CMS/releases/download/lcms2.20/lcms2-2.20.tar.gz
 libtiff       4.7.2   4996f0c4f93094719b1ca5c6279b20e588773ba8a247533e486416fb662ddb88  https://download.osgeo.org/libtiff/tiff-4.7.2.tar.xz
 nettle        3.10.2  fe9ff51cb1f2abb5e65a6b8c10a92da0ab5ab6eaf26e7fc2b675c45f1fb519b5  https://ftp.gnu.org/gnu/nettle/nettle-3.10.2.tar.gz|https://mirrors.kernel.org/gnu/nettle/nettle-3.10.2.tar.gz
 gnutls        3.8.13  ffed8ec1bf09c2426d4f14aae377de4753b53e537d685e604e99a8b16ca9c97e  https://www.gnupg.org/ftp/gcrypt/gnutls/v3.8/gnutls-3.8.13.tar.xz

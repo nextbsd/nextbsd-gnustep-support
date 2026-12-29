@@ -12,7 +12,7 @@ epic nextbsd/nextbsd#574.
 | `nextbsd-userland` | Darwin sources, plus Apple's libxml2, libxslt, libffi and curl, and ICU 76.1 | `NextBSD-userland` |
 | `nextbsd-displayserver-support` | libdrm, pixman, expat, freetype, fontconfig, libxkbcommon, the input stack (in `/usr`) | `NextBSD-displayserver-support` |
 | `nextbsd-xlibs` | the X client libraries | `NextBSD-xlibs` |
-| **`nextbsd-gnustep-support`** | **image formats, sound, SQLite, GnuTLS, cairo, flite, FFmpeg, libsquashfs, poppler, SANE** | **`NextBSD-gnustep-support`** |
+| **`nextbsd-gnustep-support`** | **image formats, colour management (lcms2), sound, SQLite, GnuTLS, cairo, flite, FFmpeg, libsquashfs, poppler, SANE** | **`NextBSD-gnustep-support`** |
 | `nextbsd-gershwin-support` | what only Gershwin uses (wget, lcms2, xdotool); being retired (nextbsd/nextbsd#611) | `NextBSD-gershwin-support` |
 
 ## The rules for what goes here
@@ -56,6 +56,7 @@ Built in this order (plan step 9):
 | libsndfile | 1.2.2 | CMake, no external codecs | `libsndfile.so.1`, `sndfile.pc` | nextbsd/nextbsd-gnustep-support#1 |
 | libao | 1.2.0 | autotools, OSS plugin only | `libao.so.4`, `ao/plugins-4/liboss.so`, `ao.pc` | nextbsd/nextbsd-gnustep-support#1 |
 | sqlite | 3.54.1 | autosetup, library only | `libsqlite3.so.0`, `sqlite3.pc` | nextbsd/nextbsd-gnustep-support#1 |
+| lcms2 | 2.20 | meson, library only | `liblcms2.so.2`, `lcms2.h`, `lcms2_plugin.h`, `lcms2.pc` | nextbsd/nextbsd#1049 |
 | libtiff | 4.7.2 | CMake: jpeg, zlib, lzma | `libtiff.so.6`, `libtiff-4.pc` | nextbsd/nextbsd-gnustep-support#1 |
 | nettle | 3.10.2 | autotools, fat | `libnettle.so.8`, `libhogweed.so.6`, its small tools (`nettle-hash`, `pkcs1-conv`, `sexp-conv`, ...) | nextbsd/nextbsd-gnustep-support#1 |
 | GnuTLS | 3.8.13 | autotools, minimal | `libgnutls.so.30`, `gnutls.pc` | nextbsd/nextbsd-gnustep-support#1 |
